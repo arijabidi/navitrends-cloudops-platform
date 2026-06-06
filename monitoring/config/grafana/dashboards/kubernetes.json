@@ -1,0 +1,121 @@
+{
+  "title": "Navitrends - Kubernetes Pods",
+  "uid": "navitrends-k8s",
+  "timezone": "browser",
+  "refresh": "30s",
+  "panels": [
+    {
+      "id": 1,
+      "title": "Pods Running",
+      "type": "stat",
+      "gridPos": {"h": 4, "w": 6, "x": 0, "y": 0},
+      "targets": [{
+        "expr": "count(kube_pod_status_phase{phase='Running'})",
+        "legendFormat": "Pods Running"
+      }],
+      "fieldConfig": {
+        "defaults": {
+          "thresholds": {
+            "steps": [
+              {"color": "red", "value": 0},
+              {"color": "green", "value": 1}
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": 2,
+      "title": "Pods Failed",
+      "type": "stat",
+      "gridPos": {"h": 4, "w": 6, "x": 6, "y": 0},
+      "targets": [{
+        "expr": "count(kube_pod_status_phase{phase='Failed'}) or vector(0)",
+        "legendFormat": "Pods Failed"
+      }],
+      "fieldConfig": {
+        "defaults": {
+          "thresholds": {
+            "steps": [
+              {"color": "green", "value": 0},
+              {"color": "red", "value": 1}
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": 3,
+      "title": "Nodes Ready",
+      "type": "stat",
+      "gridPos": {"h": 4, "w": 6, "x": 12, "y": 0},
+      "targets": [{
+        "expr": "count(kube_node_status_condition{condition='Ready',status='true'})",
+        "legendFormat": "Nodes Ready"
+      }],
+      "fieldConfig": {
+        "defaults": {
+          "thresholds": {
+            "steps": [
+              {"color": "red", "value": 0},
+              {"color": "green", "value": 1}
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": 4,
+      "title": "Deployments",
+      "type": "stat",
+      "gridPos": {"h": 4, "w": 6, "x": 18, "y": 0},
+      "targets": [{
+        "expr": "count(kube_deployment_status_replicas_available)",
+        "legendFormat": "Deployments"
+      }]
+    },
+    {
+      "id": 5,
+      "title": "CPU par Pod",
+      "type": "timeseries",
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 4},
+      "targets": [{
+        "expr": "rate(container_cpu_usage_seconds_total{namespace='default',container!=''}[5m]) * 100",
+        "legendFormat": "{{ pod }}"
+      }],
+      "fieldConfig": {"defaults": {"unit": "percent"}}
+    },
+    {
+      "id": 6,
+      "title": "RAM par Pod",
+      "type": "timeseries",
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 4},
+      "targets": [{
+        "expr": "container_memory_usage_bytes{namespace='default',container!=''}",
+        "legendFormat": "{{ pod }}"
+      }],
+      "fieldConfig": {"defaults": {"unit": "bytes"}}
+    },
+    {
+      "id": 7,
+      "title": "Status des Pods",
+      "type": "table",
+      "gridPos": {"h": 8, "w": 24, "x": 0, "y": 12},
+      "targets": [{
+        "expr": "kube_pod_status_phase{namespace='default'}",
+        "legendFormat": "{{ pod }} - {{ phase }}",
+        "instant": true
+      }]
+    },
+    {
+      "id": 8,
+      "title": "Restarts des Pods",
+      "type": "timeseries",
+      "gridPos": {"h": 8, "w": 24, "x": 0, "y": 20},
+      "targets": [{
+        "expr": "kube_pod_container_status_restarts_total{namespace='default'}",
+        "legendFormat": "{{ pod }}"
+      }]
+    }
+  ]
+}

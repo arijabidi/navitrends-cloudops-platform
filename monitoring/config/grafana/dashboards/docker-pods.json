@@ -1,0 +1,107 @@
+{
+  "title": "Navitrends - Docker Pods",
+  "uid": "navitrends-docker-pods",
+  "timezone": "browser",
+  "refresh": "30s",
+  "panels": [
+    {
+      "id": 1,
+      "title": "Pods Running (Conteneurs actifs)",
+      "type": "stat",
+      "gridPos": {"h": 4, "w": 6, "x": 0, "y": 0},
+      "targets": [{
+        "expr": "count(container_last_seen{name=~\".+\"})",
+        "legendFormat": "Running"
+      }],
+      "fieldConfig": {
+        "defaults": {
+          "color": {"mode": "thresholds"},
+          "thresholds": {
+            "steps": [
+              {"color": "red", "value": 0},
+              {"color": "green", "value": 1}
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": 2,
+      "title": "Pods Failed (Conteneurs arrêtés)",
+      "type": "stat",
+      "gridPos": {"h": 4, "w": 6, "x": 6, "y": 0},
+      "targets": [{
+        "expr": "count(container_last_seen{name=~\".+\"} == 0)",
+        "legendFormat": "Failed"
+      }],
+      "fieldConfig": {
+        "defaults": {
+          "color": {"mode": "thresholds"},
+          "thresholds": {
+            "steps": [
+              {"color": "green", "value": 0},
+              {"color": "red", "value": 1}
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": 3,
+      "title": "Nodes Ready (Services actifs)",
+      "type": "stat",
+      "gridPos": {"h": 4, "w": 6, "x": 12, "y": 0},
+      "targets": [{
+        "expr": "count(up == 1)",
+        "legendFormat": "Ready"
+      }]
+    },
+    {
+      "id": 4,
+      "title": "Deployments (Applications)",
+      "type": "stat",
+      "gridPos": {"h": 4, "w": 6, "x": 18, "y": 0},
+      "targets": [{
+        "expr": "count(container_last_seen{name=~\"test-nginx|test-redis|odoo-client|postgres-client\"})",
+        "legendFormat": "Apps"
+      }]
+    },
+    {
+      "id": 5,
+      "title": "CPU par Pod",
+      "type": "timeseries",
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 4},
+      "targets": [{
+        "expr": "rate(container_cpu_usage_seconds_total{name=~\".+\"}[5m]) * 100",
+        "legendFormat": "{{ name }}"
+      }],
+      "fieldConfig": {"defaults": {"unit": "percent", "min": 0, "max": 100}}
+    },
+    {
+      "id": 6,
+      "title": "RAM par Pod",
+      "type": "timeseries",
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 4},
+      "targets": [{
+        "expr": "container_memory_usage_bytes{name=~\".+\"}",
+        "legendFormat": "{{ name }}"
+      }],
+      "fieldConfig": {"defaults": {"unit": "bytes"}}
+    },
+    {
+      "id": 7,
+      "title": "Status des Pods",
+      "type": "table",
+      "gridPos": {"h": 8, "w": 24, "x": 0, "y": 12},
+      "targets": [{
+        "expr": "container_last_seen{name=~\".+\"}",
+        "legendFormat": "{{ name }}",
+        "instant": true,
+        "format": "table"
+      }],
+      "transformations": [
+        {"id": "organize", "options": {"excludeByName": {"__name__": true, "instance": true, "job": true}}}
+      ]
+    }
+  ]
+}

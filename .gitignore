@@ -1,0 +1,21 @@
+# Données sensibles
+*.env
+*.key
+*.pem
+*password*
+*secret*
+
+# Données runtime
+prometheus_data/
+grafana_data/
+uptime_kuma_data/
+alertmanager_data/
+
+# Logs
+*.log
+/var/log/
+
+# Backup data
+backups/
+*.sql.gz
+*.tar.gz

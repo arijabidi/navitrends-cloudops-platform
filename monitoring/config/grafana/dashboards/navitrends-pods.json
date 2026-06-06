@@ -1,0 +1,42 @@
+{
+  "title": "Navitrends - Production Pods",
+  "uid": "navitrends-production-pods",
+  "timezone": "browser",
+  "refresh": "30s",
+  "panels": [
+    {
+      "id": 1,
+      "title": "CPU - Pods Production",
+      "type": "timeseries",
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 0},
+      "targets": [{
+        "expr": "rate(container_cpu_usage_seconds_total{name=~\"pod-.*\"}[5m]) * 100",
+        "legendFormat": "{{ name }}"
+      }],
+      "fieldConfig": {"defaults": {"unit": "percent", "min": 0, "max": 100}}
+    },
+    {
+      "id": 2,
+      "title": "RAM - Pods Production",
+      "type": "timeseries",
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 0},
+      "targets": [{
+        "expr": "container_memory_usage_bytes{name=~\"pod-.*\"}",
+        "legendFormat": "{{ name }}"
+      }],
+      "fieldConfig": {"defaults": {"unit": "bytes"}}
+    },
+    {
+      "id": 3,
+      "title": "Status des Pods",
+      "type": "table",
+      "gridPos": {"h": 8, "w": 24, "x": 0, "y": 8},
+      "targets": [{
+        "expr": "container_last_seen{name=~\"pod-.*\"}",
+        "legendFormat": "{{ name }}",
+        "instant": true,
+        "format": "table"
+      }]
+    }
+  ]
+}

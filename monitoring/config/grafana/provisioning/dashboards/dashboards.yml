@@ -1,0 +1,11 @@
+apiVersion: 1
+providers:
+  - name: 'Navitrends'
+    orgId: 1
+    folder: 'Navitrends CloudOps'
+    type: file
+    disableDeletion: false
+    updateIntervalSeconds: 30
+    allowUiUpdates: true
+    options:
+      path: /etc/grafana/dashboards

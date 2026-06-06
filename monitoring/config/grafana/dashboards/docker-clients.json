@@ -1,0 +1,63 @@
+{
+  "title": "Navitrends - Docker & Clients",
+  "uid": "navitrends-docker",
+  "timezone": "browser",
+  "refresh": "30s",
+  "panels": [
+    {
+      "id": 1,
+      "title": "CPU par Conteneur",
+      "type": "timeseries",
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 0},
+      "targets": [{
+        "expr": "rate(container_cpu_usage_seconds_total{name=~\".+\"}[5m]) * 100",
+        "legendFormat": "{{ name }}"
+      }],
+      "fieldConfig": {"defaults": {"unit": "percent"}}
+    },
+    {
+      "id": 2,
+      "title": "RAM par Conteneur",
+      "type": "timeseries",
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 0},
+      "targets": [{
+        "expr": "container_memory_usage_bytes{name=~\".+\"}",
+        "legendFormat": "{{ name }}"
+      }],
+      "fieldConfig": {"defaults": {"unit": "bytes"}}
+    },
+    {
+      "id": 3,
+      "title": "Status Conteneurs",
+      "type": "table",
+      "gridPos": {"h": 8, "w": 24, "x": 0, "y": 8},
+      "targets": [{
+        "expr": "container_last_seen{name=~\".+\"}",
+        "legendFormat": "{{ name }}",
+        "instant": true
+      }]
+    },
+    {
+      "id": 4,
+      "title": "Réseau par Conteneur - IN",
+      "type": "timeseries",
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 16},
+      "targets": [{
+        "expr": "irate(container_network_receive_bytes_total{name=~\".+\"}[5m])",
+        "legendFormat": "{{ name }}"
+      }],
+      "fieldConfig": {"defaults": {"unit": "Bps"}}
+    },
+    {
+      "id": 5,
+      "title": "Réseau par Conteneur - OUT",
+      "type": "timeseries",
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 16},
+      "targets": [{
+        "expr": "irate(container_network_transmit_bytes_total{name=~\".+\"}[5m])",
+        "legendFormat": "{{ name }}"
+      }],
+      "fieldConfig": {"defaults": {"unit": "Bps"}}
+    }
+  ]
+}

@@ -1,0 +1,86 @@
+groups:
+  - name: system_alerts
+    rules:
+
+      - alert: HighCPUUsage
+        expr: 100 - (avg by(instance) (irate(node_cpu_seconds_total{mode="idle"}[5m])) * 100) > 85
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "CPU élevé sur {{ $labels.instance }}"
+          description: "CPU à {{ $value | humanize }}%"
+
+      - alert: HighMemoryUsage
+        expr: (1 - (node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes)) * 100 > 90
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "RAM critique sur {{ $labels.instance }}"
+          description: "RAM à {{ $value | humanize }}%"
+
+      - alert: HighDiskUsage
+        expr: (1 - (node_filesystem_avail_bytes{mountpoint="/"} / node_filesystem_size_bytes{mountpoint="/"})) * 100 > 80
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Disque plein sur {{ $labels.instance }}"
+          description: "Disque à {{ $value | humanize }}%"
+
+      - alert: InstanceDown
+        expr: up == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Service down : {{ $labels.instance }}"
+          description: "{{ $labels.job }} est inaccessible"
+
+  - name: navitrends_availability_alerts
+    rules:
+
+      # Service HTTP down
+      - alert: ServiceHTTPDown
+        expr: probe_success{job="blackbox-http"} == 0
+        for: 1m
+        labels:
+          severity: critical
+          team: navitrends
+        annotations:
+          summary: "Service HTTP inaccessible : {{ $labels.instance }}"
+          description: "Le service {{ $labels.instance }} ne répond pas depuis 1 minute"
+
+      # Temps de réponse > 2s
+      - alert: ServiceSlowResponse
+        expr: probe_duration_seconds{job="blackbox-http"} > 2
+        for: 5m
+        labels:
+          severity: warning
+          team: navitrends
+        annotations:
+          summary: "Réponse lente : {{ $labels.instance }}"
+          description: "Temps de réponse {{ $value | printf \"%.2f\" }}s (seuil: 2s)"
+
+      # Certificat SSL expire dans 30 jours
+      - alert: SSLCertExpiringSoon
+        expr: probe_ssl_earliest_cert_expiry - time() < 86400 * 30
+        for: 1h
+        labels:
+          severity: warning
+          team: navitrends
+        annotations:
+          summary: "Certificat SSL expire bientôt : {{ $labels.instance }}"
+          description: "Expire dans {{ $value | humanizeDuration }}"
+
+      # TCP down
+      - alert: ServiceTCPDown
+        expr: probe_success{job="blackbox-tcp"} == 0
+        for: 1m
+        labels:
+          severity: critical
+          team: navitrends
+        annotations:
+          summary: "Port TCP inaccessible : {{ $labels.instance }}"
+          description: "Le port {{ $labels.instance }} ne répond pas"

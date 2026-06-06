@@ -1,0 +1,81 @@
+{
+  "title": "Navitrends - Services ERP",
+  "uid": "navitrends-erp",
+  "timezone": "browser",
+  "refresh": "30s",
+  "panels": [
+    {
+      "id": 1,
+      "title": "CPU Conteneurs ERP",
+      "type": "gauge",
+      "gridPos": {"h": 8, "w": 8, "x": 0, "y": 0},
+      "targets": [{
+        "expr": "rate(container_cpu_usage_seconds_total{name=~\".*odoo.*|.*erp.*|.*db.*\"}[5m]) * 100",
+        "legendFormat": "{{ name }}"
+      }],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent", "min": 0, "max": 100,
+          "thresholds": {
+            "steps": [
+              {"color": "green", "value": 0},
+              {"color": "yellow", "value": 70},
+              {"color": "red", "value": 85}
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": 2,
+      "title": "RAM Conteneurs ERP",
+      "type": "gauge",
+      "gridPos": {"h": 8, "w": 8, "x": 8, "y": 0},
+      "targets": [{
+        "expr": "container_memory_usage_bytes{name=~\".*odoo.*|.*erp.*|.*db.*\"}",
+        "legendFormat": "{{ name }}"
+      }],
+      "fieldConfig": {"defaults": {"unit": "bytes"}}
+    },
+    {
+      "id": 3,
+      "title": "DB - Conteneurs Base de Données",
+      "type": "timeseries",
+      "gridPos": {"h": 8, "w": 8, "x": 16, "y": 0},
+      "targets": [{
+        "expr": "container_memory_usage_bytes{name=~\".*db.*|.*postgres.*|.*mysql.*|.*mariadb.*\"}",
+        "legendFormat": "{{ name }}"
+      }],
+      "fieldConfig": {"defaults": {"unit": "bytes"}}
+    },
+    {
+      "id": 4,
+      "title": "CPU ERP - Historique",
+      "type": "timeseries",
+      "gridPos": {"h": 8, "w": 24, "x": 0, "y": 8},
+      "targets": [{
+        "expr": "rate(container_cpu_usage_seconds_total{name=~\".*odoo.*|.*erp.*|.*mautic.*|.*n8n.*\"}[5m]) * 100",
+        "legendFormat": "{{ name }}"
+      }],
+      "fieldConfig": {"defaults": {"unit": "percent"}}
+    },
+    {
+      "id": 5,
+      "title": "Disponibilité Services",
+      "type": "stat",
+      "gridPos": {"h": 4, "w": 24, "x": 0, "y": 16},
+      "targets": [{
+        "expr": "up",
+        "legendFormat": "{{ job }}"
+      }],
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            {"options": {"0": {"text": "DOWN", "color": "red"}}, "type": "value"},
+            {"options": {"1": {"text": "UP",   "color": "green"}}, "type": "value"}
+          ]
+        }
+      }
+    }
+  ]
+}
