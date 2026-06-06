@@ -21,3 +21,10 @@ backups/
 *.tar.gz
 monitoring/config/alertmanager/alertmanager.yml
 monitoring/config/alertmanager/alertmanager.yml
+
+# Ansible Vault
+.vault_pass
+*vault_pass*
+secrets_plain*
+/tmp/secrets*
+*.vault_pass
