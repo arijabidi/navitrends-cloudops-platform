@@ -1,0 +1,396 @@
+---
+# =============================================================================
+# NAVITRENDS — US-20 : Durcissement Linux CIS Benchmark Level 1
+# =============================================================================
+- name: "US-20 - Durcissement serveur Linux"
+  hosts: all
+  become: yes
+  vars:
+    ssh_port: 22
+    admin_user: ubuntu
+    fail2ban_maxretry: 3
+    fail2ban_bantime: 3600
+    fail2ban_findtime: 600
+
+  tasks:
+
+    # ─────────────────────────────────────────────
+    # 1. MISE À JOUR SYSTÈME
+    # ─────────────────────────────────────────────
+    - name: "Mise à jour des paquets"
+      apt:
+        update_cache: yes
+        upgrade: safe
+        cache_valid_time: 3600
+
+    - name: "Installation des outils de sécurité"
+      apt:
+        name:
+          - fail2ban
+          - ufw
+          - auditd
+          - libpam-google-authenticator
+          - unattended-upgrades
+          - apt-listchanges
+          - lynis
+          - rkhunter
+          - aide
+          - libpam-pwquality
+        state: present
+
+    # ─────────────────────────────────────────────
+    # 2. DÉSACTIVATION ROOT SSH (CIS 5.2.8)
+    # ─────────────────────────────────────────────
+    - name: "Désactiver login root SSH"
+      lineinfile:
+        path: /etc/ssh/sshd_config
+        regexp: '^#?PermitRootLogin'
+        line: 'PermitRootLogin no'
+        state: present
+        backup: yes
+
+    - name: "Désactiver authentification par mot de passe SSH"
+      lineinfile:
+        path: /etc/ssh/sshd_config
+        regexp: '^#?PasswordAuthentication'
+        line: 'PasswordAuthentication no'
+        state: present
+
+    - name: "Désactiver X11Forwarding"
+      lineinfile:
+        path: /etc/ssh/sshd_config
+        regexp: '^#?X11Forwarding'
+        line: 'X11Forwarding no'
+        state: present
+
+    - name: "Configurer timeout SSH (CIS 5.2.13)"
+      lineinfile:
+        path: /etc/ssh/sshd_config
+        regexp: '^#?ClientAliveInterval'
+        line: 'ClientAliveInterval 300'
+        state: present
+
+    - name: "Limiter tentatives SSH"
+      lineinfile:
+        path: /etc/ssh/sshd_config
+        regexp: '^#?MaxAuthTries'
+        line: 'MaxAuthTries 3'
+        state: present
+
+    - name: "Désactiver SSH Agent Forwarding"
+      lineinfile:
+        path: /etc/ssh/sshd_config
+        regexp: '^#?AllowAgentForwarding'
+        line: 'AllowAgentForwarding no'
+        state: present
+
+    - name: "Configurer protocole SSH sécurisé"
+      lineinfile:
+        path: /etc/ssh/sshd_config
+        regexp: '^#?Protocol'
+        line: 'Protocol 2'
+        state: present
+
+    - name: "Restreindre accès SSH à l'utilisateur admin"
+      lineinfile:
+        path: /etc/ssh/sshd_config
+        regexp: '^#?AllowUsers'
+        line: "AllowUsers {{ admin_user }}"
+        state: present
+
+    - name: "Redémarrer SSH"
+      service:
+        name: sshd
+        state: restarted
+        enabled: yes
+
+    # ─────────────────────────────────────────────
+    # 3. FAIL2BAN (Protection brute-force)
+    # ─────────────────────────────────────────────
+    - name: "Configurer Fail2ban SSH"
+      copy:
+        dest: /etc/fail2ban/jail.local
+        content: |
+          [DEFAULT]
+          bantime  = {{ fail2ban_bantime }}
+          findtime = {{ fail2ban_findtime }}
+          maxretry = {{ fail2ban_maxretry }}
+          backend  = systemd
+          ignoreip = 127.0.0.1/8 ::1
+
+          [sshd]
+          enabled  = true
+          port     = {{ ssh_port }}
+          filter   = sshd
+          logpath  = /var/log/auth.log
+          maxretry = {{ fail2ban_maxretry }}
+          bantime  = {{ fail2ban_bantime }}
+
+          [nginx-http-auth]
+          enabled  = false
+
+          [docker-auth]
+          enabled  = false
+        backup: yes
+
+    - name: "Démarrer et activer Fail2ban"
+      service:
+        name: fail2ban
+        state: restarted
+        enabled: yes
+
+    # ─────────────────────────────────────────────
+    # 4. FIREWALL UFW
+    # ─────────────────────────────────────────────
+    - name: "Réinitialiser UFW"
+      ufw:
+        state: reset
+
+    - name: "Politique par défaut - refuser entrant"
+      ufw:
+        default: deny
+        direction: incoming
+
+    - name: "Politique par défaut - autoriser sortant"
+      ufw:
+        default: allow
+        direction: outgoing
+
+    - name: "Autoriser SSH"
+      ufw:
+        rule: allow
+        port: "{{ ssh_port }}"
+        proto: tcp
+
+    - name: "Autoriser HTTP"
+      ufw:
+        rule: allow
+        port: 80
+        proto: tcp
+
+    - name: "Autoriser HTTPS"
+      ufw:
+        rule: allow
+        port: 443
+        proto: tcp
+
+    - name: "Autoriser Jenkins"
+      ufw:
+        rule: allow
+        port: 8080
+        proto: tcp
+
+    - name: "Autoriser Prometheus"
+      ufw:
+        rule: allow
+        port: 9090
+        proto: tcp
+
+    - name: "Autoriser Grafana"
+      ufw:
+        rule: allow
+        port: 3000
+        proto: tcp
+
+    - name: "Autoriser Alertmanager"
+      ufw:
+        rule: allow
+        port: 9093
+        proto: tcp
+
+    - name: "Autoriser Uptime Kuma"
+      ufw:
+        rule: allow
+        port: 3001
+        proto: tcp
+
+    - name: "Activer UFW"
+      ufw:
+        state: enabled
+
+    # ─────────────────────────────────────────────
+    # 5. PARAMÈTRES KERNEL SÉCURISÉS (CIS)
+    # ─────────────────────────────────────────────
+    - name: "Configurer paramètres sysctl sécurisés"
+      sysctl:
+        name: "{{ item.name }}"
+        value: "{{ item.value }}"
+        state: present
+        reload: yes
+      loop:
+        # Protection IP Spoofing
+        - { name: 'net.ipv4.conf.all.rp_filter', value: '1' }
+        - { name: 'net.ipv4.conf.default.rp_filter', value: '1' }
+        # Désactiver ICMP redirects
+        - { name: 'net.ipv4.conf.all.accept_redirects', value: '0' }
+        - { name: 'net.ipv4.conf.default.accept_redirects', value: '0' }
+        - { name: 'net.ipv6.conf.all.accept_redirects', value: '0' }
+        # Désactiver source routing
+        - { name: 'net.ipv4.conf.all.accept_source_route', value: '0' }
+        - { name: 'net.ipv4.conf.default.accept_source_route', value: '0' }
+        # Protection SYN flood
+        - { name: 'net.ipv4.tcp_syncookies', value: '1' }
+        # Désactiver IP forwarding
+        - { name: 'net.ipv4.ip_forward', value: '0' }
+        # Protection SUID core dumps
+        - { name: 'fs.suid_dumpable', value: '0' }
+        # ASLR activé
+        - { name: 'kernel.randomize_va_space', value: '2' }
+        # Désactiver magic sysrq
+        - { name: 'kernel.sysrq', value: '0' }
+
+    # ─────────────────────────────────────────────
+    # 6. POLITIQUE MOTS DE PASSE (CIS 5.4)
+    # ─────────────────────────────────────────────
+    - name: "Configurer politique mots de passe"
+      lineinfile:
+        path: /etc/login.defs
+        regexp: "{{ item.regexp }}"
+        line: "{{ item.line }}"
+      loop:
+        - { regexp: '^PASS_MAX_DAYS', line: 'PASS_MAX_DAYS   90' }
+        - { regexp: '^PASS_MIN_DAYS', line: 'PASS_MIN_DAYS   7' }
+        - { regexp: '^PASS_WARN_AGE', line: 'PASS_WARN_AGE   14' }
+
+    - name: "Configurer complexité mots de passe PAM"
+      lineinfile:
+        path: /etc/pam.d/common-password
+        regexp: '^password.*pwquality'
+        line: 'password requisite pam_pwquality.so retry=3 minlen=14 dcredit=-1 ucredit=-1 ocredit=-1 lcredit=-1'
+        state: present
+
+    # ─────────────────────────────────────────────
+    # 7. AUDIT SYSTÈME (CIS 4.1)
+    # ─────────────────────────────────────────────
+    - name: "Configurer auditd"
+      copy:
+        dest: /etc/audit/rules.d/navitrends-audit.rules
+        content: |
+          # Navitrends Audit Rules - CIS Benchmark
+          -D
+          -b 8192
+          -f 1
+
+          # Surveillance fichiers système critiques
+          -w /etc/passwd -p wa -k identity
+          -w /etc/group -p wa -k identity
+          -w /etc/shadow -p wa -k identity
+          -w /etc/sudoers -p wa -k sudoers
+
+          # Surveillance SSH
+          -w /etc/ssh/sshd_config -p wa -k sshd
+
+          # Surveillance authentification
+          -w /var/log/auth.log -p wa -k auth
+          -w /var/log/faillog -p wa -k auth
+
+          # Surveillance commandes privilégiées
+          -a always,exit -F arch=b64 -S execve -F euid=0 -k root_commands
+
+          # Surveillance modifications réseau
+          -w /etc/hosts -p wa -k network
+          -w /etc/network -p wa -k network
+
+          # Surveillance cron
+          -w /etc/cron.d -p wa -k cron
+          -w /etc/crontab -p wa -k cron
+
+    - name: "Démarrer auditd"
+      service:
+        name: auditd
+        state: restarted
+        enabled: yes
+
+    # ─────────────────────────────────────────────
+    # 8. MISES À JOUR AUTOMATIQUES
+    # ─────────────────────────────────────────────
+    - name: "Configurer mises à jour automatiques sécurité"
+      copy:
+        dest: /etc/apt/apt.conf.d/50unattended-upgrades
+        content: |
+          Unattended-Upgrade::Allowed-Origins {
+            "${distro_id}:${distro_codename}-security";
+          };
+          Unattended-Upgrade::AutoFixInterruptedDpkg "true";
+          Unattended-Upgrade::MinimalSteps "true";
+          Unattended-Upgrade::Remove-Unused-Dependencies "true";
+          Unattended-Upgrade::Automatic-Reboot "false";
+
+    - name: "Activer mises à jour automatiques"
+      copy:
+        dest: /etc/apt/apt.conf.d/20auto-upgrades
+        content: |
+          APT::Periodic::Update-Package-Lists "1";
+          APT::Periodic::Download-Upgradeable-Packages "1";
+          APT::Periodic::AutocleanInterval "7";
+          APT::Periodic::Unattended-Upgrade "1";
+
+    # ─────────────────────────────────────────────
+    # 9. DÉSACTIVER SERVICES INUTILES
+    # ─────────────────────────────────────────────
+    - name: "Désactiver services inutiles"
+      service:
+        name: "{{ item }}"
+        state: stopped
+        enabled: no
+      ignore_errors: yes
+      loop:
+        - avahi-daemon
+        - cups
+        - isc-dhcp-server
+        - slapd
+        - nfs-server
+        - rpcbind
+        - rsync
+        - telnet
+
+    # ─────────────────────────────────────────────
+    # 10. PERMISSIONS FICHIERS CRITIQUES (CIS)
+    # ─────────────────────────────────────────────
+    - name: "Sécuriser permissions fichiers critiques"
+      file:
+        path: "{{ item.path }}"
+        mode: "{{ item.mode }}"
+        owner: "{{ item.owner }}"
+        group: "{{ item.group }}"
+      ignore_errors: yes
+      loop:
+        - { path: '/etc/passwd',  mode: '0644', owner: 'root', group: 'root' }
+        - { path: '/etc/shadow',  mode: '0640', owner: 'root', group: 'shadow' }
+        - { path: '/etc/group',   mode: '0644', owner: 'root', group: 'root' }
+        - { path: '/etc/gshadow', mode: '0640', owner: 'root', group: 'shadow' }
+        - { path: '/etc/ssh/sshd_config', mode: '0600', owner: 'root', group: 'root' }
+
+    # ─────────────────────────────────────────────
+    # 11. BANNER SSH (CIS 5.2.16)
+    # ─────────────────────────────────────────────
+    - name: "Configurer banner SSH"
+      copy:
+        dest: /etc/issue.net
+        content: |
+          ╔══════════════════════════════════════════════════╗
+          ║         NAVITRENDS — SERVEUR SÉCURISÉ            ║
+          ║   Accès non autorisé interdit et punissable      ║
+          ║   Toutes les connexions sont enregistrées        ║
+          ╚══════════════════════════════════════════════════╝
+
+    - name: "Activer banner SSH"
+      lineinfile:
+        path: /etc/ssh/sshd_config
+        regexp: '^#?Banner'
+        line: 'Banner /etc/issue.net'
+        state: present
+
+    # ─────────────────────────────────────────────
+    # 12. AUDIT CIS BENCHMARK AVEC LYNIS
+    # ─────────────────────────────────────────────
+    - name: "Lancer audit Lynis CIS"
+      shell: lynis audit system --quiet --no-colors 2>/dev/null | tail -20
+      register: lynis_result
+      ignore_errors: yes
+      changed_when: false
+
+    - name: "Afficher résultat audit"
+      debug:
+        var: lynis_result.stdout_lines
+
