@@ -1,9 +1,9 @@
 # Données sensibles
-*.env
-*.key
-*.pem
-*password*
-*secret*
+.vault_pass
+*vault_pass*
+secrets_plain*
+*_plain.yml
+/tmp/secrets*
 
 # Données runtime
 prometheus_data/
@@ -13,24 +13,14 @@ alertmanager_data/
 
 # Logs
 *.log
-/var/log/
+backup-monitor.log
 
 # Backup data
 backups/
 *.sql.gz
 *.tar.gz
-monitoring/config/alertmanager/alertmanager.yml
-monitoring/config/alertmanager/alertmanager.yml
 
-# Ansible Vault
-.vault_pass
-*vault_pass*
-secrets_plain*
-/tmp/secrets*
-*.vault_pass
-# Secrets - ne jamais pusher
-secrets_plain*
-*_plain.yml
-.vault_pass
-*vault_pass*
-/tmp/secrets*
+# Python
+__pycache__/
+*.pyc
+.env
