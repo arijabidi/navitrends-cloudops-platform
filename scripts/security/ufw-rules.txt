@@ -1,0 +1,29 @@
+Status: active
+
+     To                         Action      From
+     --                         ------      ----
+[ 1] 22/tcp                     ALLOW IN    Anywhere                  
+[ 2] 30080/tcp                  ALLOW IN    Anywhere                  
+[ 3] 30088/tcp                  ALLOW IN    Anywhere                  
+[ 4] 8080/tcp                   ALLOW IN    Anywhere                  
+[ 5] 50000/tcp                  ALLOW IN    Anywhere                  
+[ 6] 9090/tcp                   ALLOW IN    Anywhere                  
+[ 7] 3000/tcp                   ALLOW IN    Anywhere                  
+[ 8] 9093/tcp                   ALLOW IN    Anywhere                  
+[ 9] 3001/tcp                   ALLOW IN    Anywhere                  
+[10] 9100/tcp                   ALLOW IN    Anywhere                  
+[11] 8083/tcp                   ALLOW IN    Anywhere                  
+[12] 9115/tcp                   ALLOW IN    Anywhere                  
+[13] 22/tcp (v6)                ALLOW IN    Anywhere (v6)             
+[14] 30080/tcp (v6)             ALLOW IN    Anywhere (v6)             
+[15] 30088/tcp (v6)             ALLOW IN    Anywhere (v6)             
+[16] 8080/tcp (v6)              ALLOW IN    Anywhere (v6)             
+[17] 50000/tcp (v6)             ALLOW IN    Anywhere (v6)             
+[18] 9090/tcp (v6)              ALLOW IN    Anywhere (v6)             
+[19] 3000/tcp (v6)              ALLOW IN    Anywhere (v6)             
+[20] 9093/tcp (v6)              ALLOW IN    Anywhere (v6)             
+[21] 3001/tcp (v6)              ALLOW IN    Anywhere (v6)             
+[22] 9100/tcp (v6)              ALLOW IN    Anywhere (v6)             
+[23] 8083/tcp (v6)              ALLOW IN    Anywhere (v6)             
+[24] 9115/tcp (v6)              ALLOW IN    Anywhere (v6)             
+
