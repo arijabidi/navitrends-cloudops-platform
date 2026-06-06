@@ -19,3 +19,4 @@ alertmanager_data/
 backups/
 *.sql.gz
 *.tar.gz
+monitoring/config/alertmanager/alertmanager.yml
