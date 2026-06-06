@@ -28,3 +28,9 @@ monitoring/config/alertmanager/alertmanager.yml
 secrets_plain*
 /tmp/secrets*
 *.vault_pass
+# Secrets - ne jamais pusher
+secrets_plain*
+*_plain.yml
+.vault_pass
+*vault_pass*
+/tmp/secrets*
