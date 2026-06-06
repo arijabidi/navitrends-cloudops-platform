@@ -1,83 +1,11 @@
-global:
-  scrape_interval: 15s
-  evaluation_interval: 15s
-  external_labels:
-    monitor: 'navitrends-cloudops'
-    environment: 'production'
-
-rule_files:
-  - "alerts.yml"
-
-alerting:
-  alertmanagers:
-    - static_configs:
-        - targets:
-            - alertmanager:9093
-
-scrape_configs:
-
-  - job_name: 'prometheus'
-    static_configs:
-      - targets: ['localhost:9090']
-
-  - job_name: 'node_exporter'
-    static_configs:
-      - targets: ['node-exporter:9100']
-        labels:
-          instance: 'navitrends-server'
-
-  - job_name: 'cadvisor'
-    static_configs:
-      - targets: ['cadvisor:8080']
-        labels:
-          instance: 'navitrends-docker'
-
-  - job_name: 'docker_containers'
-    static_configs:
-      - targets: ['cadvisor:8080']
-        labels:
-          instance: 'cadvisor:8080'
-
-  # Blackbox HTTP — utiliser noms conteneurs
-  - job_name: 'blackbox-http'
-    metrics_path: /probe
-    params:
-      module: [http_2xx]
-    static_configs:
-      - targets:
-          - http://navitrends_prometheus:9090/-/healthy
-          - http://navitrends_grafana:3000/api/health
-          - http://navitrends_alertmanager:9093/-/healthy
-          - http://navitrends_uptime_kuma:3001
-          - http://navitrends_blackbox:9115
-        labels:
-          environment: production
-    relabel_configs:
-      - source_labels: [__address__]
-        target_label: __param_target
-      - source_labels: [__param_target]
-        target_label: instance
-      - target_label: __address__
-        replacement: blackbox-exporter:9115
-
-  # Blackbox TCP
-  - job_name: 'blackbox-tcp'
-    metrics_path: /probe
-    params:
-      module: [tcp_connect]
-    static_configs:
-      - targets:
-          - navitrends_prometheus:9090
-          - navitrends_grafana:3000
-          - navitrends_alertmanager:9093
-          - navitrends_uptime_kuma:3001
-          - navitrends_node_exporter:9100
-        labels:
-          environment: production
-    relabel_configs:
-      - source_labels: [__address__]
-        target_label: __param_target
-      - source_labels: [__param_target]
-        target_label: instance
-      - target_label: __address__
-        replacement: blackbox-exporter:9115
+apiVersion: 1
+datasources:
+  - name: Prometheus
+    type: prometheus
+    access: proxy
+    url: http://prometheus:9090
+    isDefault: true
+    editable: false
+    jsonData:
+      timeInterval: "15s"
+      httpMethod: POST

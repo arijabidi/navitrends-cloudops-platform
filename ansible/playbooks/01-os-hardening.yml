@@ -1,0 +1,50 @@
+---
+- name: OS Hardening pour serveurs Ubuntu
+  hosts: all
+  become: yes
+  
+  tasks:
+    - name: Mettre à jour apt cache
+      apt:
+        update_cache: yes
+        cache_valid_time: 3600
+
+    - name: Installer les mises à jour de sécurité
+      apt:
+        upgrade: dist
+        only_upgrade: yes
+
+    - name: Installer fail2ban
+      apt:
+        name: fail2ban
+        state: present
+
+    - name: Désactiver login root SSH
+      lineinfile:
+        path: /etc/ssh/sshd_config
+        regexp: '^PermitRootLogin'
+        line: 'PermitRootLogin no'
+      notify: restart ssh
+
+    - name: Installer UFW
+      apt:
+        name: ufw
+        state: present
+
+    - name: Autoriser SSH sur UFW
+      ufw:
+        rule: allow
+        port: '22'
+        proto: tcp
+
+    - name: Activer UFW
+      ufw:
+        state: enabled
+        policy: deny
+        direction: incoming
+
+  handlers:
+    - name: restart ssh
+      service:
+        name: ssh
+        state: restarted

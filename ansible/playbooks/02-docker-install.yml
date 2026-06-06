@@ -1,0 +1,57 @@
+---
+- name: Installation Docker
+  hosts: all
+  become: yes
+
+  tasks:
+    - name: Supprimer docker-compose-v2 s'il existe (conflit)
+      apt:
+        name: docker-compose-v2
+        state: absent
+      ignore_errors: yes
+
+    - name: Nettoyer les paquets cassés
+      command: apt --fix-broken install -y
+      ignore_errors: yes
+
+    - name: Installer dépendances
+      apt:
+        name:
+          - apt-transport-https
+          - ca-certificates
+          - curl
+          - gnupg
+          - lsb-release
+        state: present
+
+    - name: Ajouter clé GPG Docker
+      apt_key:
+        url: https://download.docker.com/linux/ubuntu/gpg
+        state: present
+
+    - name: Ajouter repository Docker
+      apt_repository:
+        repo: "deb [arch=amd64] https://download.docker.com/linux/ubuntu noble stable"
+        state: present
+
+    - name: Installer Docker
+      apt:
+        name:
+          - docker-ce
+          - docker-ce-cli
+          - containerd.io
+          - docker-compose-plugin
+        state: present
+        update_cache: yes
+
+    - name: Démarrer Docker
+      systemd:
+        name: docker
+        state: started
+        enabled: yes
+
+    - name: Ajouter ubuntu au groupe docker
+      user:
+        name: ubuntu
+        groups: docker
+        append: yes
