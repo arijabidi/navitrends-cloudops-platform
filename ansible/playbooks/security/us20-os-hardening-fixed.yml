@@ -1,0 +1,82 @@
+---
+- name: "US-20 - Durcissement serveur Linux"
+  hosts: local
+  become: yes
+  vars:
+    ssh_port: 22
+    admin_user: ubuntu
+
+  tasks:
+    # Mise à jour des paquets (ignorer les erreurs de repo)
+    - name: "Mise à jour des paquets"
+      apt:
+        update_cache: yes
+        upgrade: safe
+        cache_valid_time: 3600
+      ignore_errors: yes
+
+    # Installation des outils de sécurité
+    - name: "Installation des outils de sécurité"
+      apt:
+        name:
+          - fail2ban
+          - ufw
+        state: present
+
+    # SSH Hardening
+    - name: "Désactiver login root SSH"
+      lineinfile:
+        path: /etc/ssh/sshd_config
+        regexp: '^PermitRootLogin'
+        line: 'PermitRootLogin no'
+      notify: restart ssh
+
+    - name: "Désactiver authentification par mot de passe"
+      lineinfile:
+        path: /etc/ssh/sshd_config
+        regexp: '^PasswordAuthentication'
+        line: 'PasswordAuthentication no'
+      notify: restart ssh
+
+    # Fail2ban
+    - name: "Installer fail2ban"
+      apt:
+        name: fail2ban
+        state: present
+
+    - name: "Configurer fail2ban pour SSH"
+      copy:
+        dest: /etc/fail2ban/jail.local
+        content: |
+          [sshd]
+          enabled = true
+          port = ssh
+          filter = sshd
+          logpath = /var/log/auth.log
+          maxretry = 3
+          bantime = 3600
+      notify: restart fail2ban
+
+    # UFW
+    - name: "Autoriser SSH sur UFW"
+      ufw:
+        rule: allow
+        port: '22'
+        proto: tcp
+
+    - name: "Activer UFW"
+      ufw:
+        state: enabled
+        policy: deny
+        direction: incoming
+
+  handlers:
+    - name: restart ssh
+      service:
+        name: ssh
+        state: restarted
+
+    - name: restart fail2ban
+      service:
+        name: fail2ban
+        state: restarted
