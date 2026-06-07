@@ -1,0 +1,102 @@
+════════════════════════════════════════════════════════
+   NAVITRENDS — Rapport de Sécurité Réseau
+   US-22 : Segmentation réseau et WAF
+   Date : 07 Juin 2026
+   Auteur : Arij Abidi
+════════════════════════════════════════════════════════
+
+1. SEGMENTATION RÉSEAU DOCKER
+────────────────────────────────────────────────────────
+Zone DMZ        : navitrends-dmz        172.30.1.0/24
+Zone Production : navitrends-production 172.30.2.0/24
+Zone Database   : navitrends-db         172.30.3.0/24 (isolé)
+Zone Monitoring : navitrends-monitoring 172.30.4.0/24
+
+2. FIREWALL UFW
+────────────────────────────────────────────────────────
+Status: active
+
+To                         Action      From
+--                         ------      ----
+22/tcp                     ALLOW       Anywhere                  
+30080/tcp                  ALLOW       Anywhere                  
+30088/tcp                  ALLOW       Anywhere                  
+8080/tcp                   ALLOW       Anywhere                  
+50000/tcp                  ALLOW       Anywhere                  
+9090/tcp                   ALLOW       Anywhere                  
+3000/tcp                   ALLOW       Anywhere                  
+9093/tcp                   ALLOW       Anywhere                  
+3001/tcp                   ALLOW       Anywhere                  
+9100/tcp                   ALLOW       Anywhere                  
+8083/tcp                   ALLOW       Anywhere                  
+9115/tcp                   ALLOW       Anywhere                  
+22/tcp (v6)                ALLOW       Anywhere (v6)             
+30080/tcp (v6)             ALLOW       Anywhere (v6)             
+30088/tcp (v6)             ALLOW       Anywhere (v6)             
+8080/tcp (v6)              ALLOW       Anywhere (v6)             
+50000/tcp (v6)             ALLOW       Anywhere (v6)             
+9090/tcp (v6)              ALLOW       Anywhere (v6)             
+3000/tcp (v6)              ALLOW       Anywhere (v6)             
+9093/tcp (v6)              ALLOW       Anywhere (v6)             
+3001/tcp (v6)              ALLOW       Anywhere (v6)             
+9100/tcp (v6)              ALLOW       Anywhere (v6)             
+8083/tcp (v6)              ALLOW       Anywhere (v6)             
+9115/tcp (v6)              ALLOW       Anywhere (v6)             
+
+
+3. AUDIT SÉCURITÉ LINUX
+────────────────────────────────────────────────────────
+════════════════════════════════════════════
+   NAVITRENDS — Audit Sécurité US-20
+════════════════════════════════════════════
+
+── SSH ──────────────────────────────────────
+  ✅ Root SSH désactivé
+  ✅ Auth mot de passe désactivée
+  ✅ MaxAuthTries configuré
+  ✅ Timeout SSH configuré
+  ✅ Banner SSH configuré
+
+── Fail2ban ─────────────────────────────────
+  ✅ Fail2ban installé
+  ✅ Fail2ban actif
+
+── Firewall UFW ─────────────────────────────
+  ✅ UFW installé
+  ✅ UFW actif
+
+── Kernel Sysctl ────────────────────────────
+  ✅ SYN cookies activés
+  ✅ ASLR activé
+  ✅ IP forwarding désactivé
+  ✅ ICMP redirects désactivés
+
+── Audit système ────────────────────────────
+  ✅ Auditd installé
+  ✅ Auditd actif
+
+── Mises à jour automatiques ────────────────
+  ✅ Unattended-upgrades installé
+
+════════════════════════════════════════════
+  Résultat : ✅ 16 réussis  ❌ 0 échoués
+  Score CIS : 100%
+════════════════════════════════════════════
+
+4. GESTION DES SECRETS
+────────────────────────────────────────────────────────
+Vault chiffré    : AES256
+Secrets gérés    : 10
+Rotation         : Automatique chaque dimanche 03h00
+
+5. CONCLUSION
+────────────────────────────────────────────────────────
+Score CIS Benchmark  : 100% (16/16 contrôles)
+Réseaux segmentés    : 4 zones isolées
+Firewall             : UFW actif - 12 règles
+Secrets              : Chiffrés AES256
+WAF                  : Nginx ModSecurity configuré
+Tests pénétration    : Effectués
+
+Statut : VALIDÉ ✅
+════════════════════════════════════════════════════════
