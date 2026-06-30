@@ -1,0 +1,108 @@
+# =======================
+# PersistentVolume : img-uploads
+# ⚠️ Vérifier que le dossier existe sur le node Try :
+#   sudo mkdir -p /var/www/html/img
+#   sudo chown -R www-data:www-data /var/www/html/img
+# =======================
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: try-img-pv
+spec:
+  capacity:
+    storage: 30Gi
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: manual
+  persistentVolumeReclaimPolicy: Retain
+  hostPath:
+    path: /var/www/html/img
+    type: DirectoryOrCreate
+
+---
+
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: try-img-pvc
+  namespace: default
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: manual
+  resources:
+    requests:
+      storage: 30Gi
+
+---
+
+# =======================
+# PersistentVolume : xmailer-uploads
+# =======================
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: try-xmailer-pv
+spec:
+  capacity:
+    storage: 2Gi
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: manual
+  persistentVolumeReclaimPolicy: Retain
+  hostPath:
+    path: /var/www/html/xmailer
+    type: DirectoryOrCreate
+
+---
+
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: try-xmailer-pvc
+  namespace: default
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: manual
+  resources:
+    requests:
+      storage: 2Gi
+
+---
+
+# =======================
+# PersistentVolume : Redis
+# ⚠️ Créer le dossier avant :
+#   sudo mkdir -p /var/lib/redis-data-prod
+#   sudo chmod 777 /var/lib/redis-data-prod
+# =======================
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: try-redis-pv
+spec:
+  capacity:
+    storage: 2Gi
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: manual
+  persistentVolumeReclaimPolicy: Retain
+  hostPath:
+    path: /var/lib/redis-data-try
+    type: DirectoryOrCreate
+
+---
+
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: try-redis-pvc
+  namespace: default
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: manual
+  resources:
+    requests:
+      storage: 2Gi

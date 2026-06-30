@@ -1,0 +1,108 @@
+# =======================
+# PersistentVolume : img-uploads
+# Données existantes : 26G
+# ⚠️ Dossier déjà existant sur la VM prod
+# =======================
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: prod-img-pv
+spec:
+  capacity:
+    storage: 30Gi
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: manual
+  persistentVolumeReclaimPolicy: Retain
+  hostPath:
+    path: /var/www/html/img
+    type: DirectoryOrCreate
+
+---
+
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: prod-img-pvc
+  namespace: default
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: manual
+  resources:
+    requests:
+      storage: 30Gi
+
+---
+
+# =======================
+# PersistentVolume : xmailer-uploads
+# Données existantes : 596K
+# =======================
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: prod-xmailer-pv
+spec:
+  capacity:
+    storage: 2Gi
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: manual
+  persistentVolumeReclaimPolicy: Retain
+  hostPath:
+    path: /var/www/html/xmailer
+    type: DirectoryOrCreate
+
+---
+
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: prod-xmailer-pvc
+  namespace: default
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: manual
+  resources:
+    requests:
+      storage: 2Gi
+
+---
+
+# =======================
+# PersistentVolume : Redis
+# ⚠️ Créer le dossier avant :
+# sudo mkdir -p /var/lib/redis-data-prod
+# sudo chmod 777 /var/lib/redis-data-prod
+# =======================
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: prod-redis-pv
+spec:
+  capacity:
+    storage: 2Gi
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: manual
+  persistentVolumeReclaimPolicy: Retain
+  hostPath:
+    path: /var/lib/redis-data-prod
+    type: DirectoryOrCreate
+
+---
+
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: prod-redis-pvc
+  namespace: default
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: manual
+  resources:
+    requests:
+      storage: 2Gi

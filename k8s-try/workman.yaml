@@ -1,0 +1,37 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: workerman
+  labels:
+    app: workerman
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: workerman
+  template:
+    metadata:
+      labels:
+        app: workerman
+    spec:
+      containers:
+        - name: workerman
+          image: 197.3.32.69:8081/smoft_backup/php-workerman:latest
+          command: ["php", "/var/www/html/ws-server.php", "start"]
+          ports:
+            - containerPort: 2346
+          # Plus besoin de monter les certificats SSL
+      imagePullSecrets:
+        - name: backup-nexus-secret
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: workerman
+spec:
+  type: ClusterIP  # Interne uniquement - plus de NodePort
+  selector:
+    app: workerman
+  ports:
+    - port: 2346
+      targetPort: 2346

@@ -1,0 +1,75 @@
+# =======================
+# ConfigMap : Apache HTTP
+# =======================
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: apache-config
+  namespace: default
+data:
+  000-default.conf: |
+    <VirtualHost *:80>
+        ServerAdmin webmaster@localhost
+        ServerName app.smoft.io
+        DocumentRoot /var/www/html
+
+        <Directory /var/www/html>
+            Options -Indexes +FollowSymLinks
+            AllowOverride All
+            Require all granted
+        </Directory>
+
+        ProxyRequests Off
+        ProxyPreserveHost On
+        ProxyPass        /wss ws://workerman:2346/
+        ProxyPassReverse /wss ws://workerman:2346/
+
+        RedirectMatch 404 "^/\."
+        RedirectMatch 404 "(?i)^/(Dockerfile|Makefile|start\.sh|app\.py|README\.md|package(-lock)?\.json|composer\.(json|lock)|yarn\.lock)$"
+        RedirectMatch 404 "(?i)^/(vendor|node_modules|tests|devops)(/|$)"
+
+        ErrorLog ${APACHE_LOG_DIR}/error.log
+        CustomLog ${APACHE_LOG_DIR}/access.log combined
+    </VirtualHost>
+
+---
+
+# =======================
+# ConfigMap : PHP
+# =======================
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: php-config
+  namespace: default
+data:
+  php.ini: |
+    ; ====== Gestion des erreurs ======
+    display_errors = Off
+    display_startup_errors = Off
+    log_errors = On
+    error_log = /var/log/php/error.log
+    error_reporting = E_ALL & ~E_NOTICE & ~E_DEPRECATED & ~E_WARNING & ~E_STRICT
+
+    ; ====== Sécurité ======
+    disable_functions = exec,passthru,shell_exec,system,proc_open,popen
+    allow_url_fopen = On
+    expose_php = Off
+    variables_order = "EGPCS"
+
+    ; ====== Sessions Redis sécurisées ======
+    session.save_handler = redis
+    session.save_path = "tcp://redis-service:6379?auth=fBCoYntMUWz9oZaWg9Utzvt6ZmLV"
+    session.cookie_httponly = 1
+    session.cookie_secure = 1
+    session.cookie_samesite = Strict
+    session.use_strict_mode = 1
+    session.gc_maxlifetime = 1800
+
+    ; ====== Uploads ======
+    upload_max_filesize = 50M
+    post_max_size = 50M
+    memory_limit = 384M
+    max_execution_time = 600
+    max_input_time = 300
+    max_input_vars = 30000
