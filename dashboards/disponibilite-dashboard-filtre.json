@@ -1,0 +1,100 @@
+{
+  "title": "Navitrends - Disponibilite Services",
+  "tags": [],
+  "time": {"from": "now-5m", "to": "now"},
+  "panels": [
+    {
+      "id": 1,
+      "title": "Services UP",
+      "type": "stat",
+      "gridPos": {"h": 4, "w": 6, "x": 0, "y": 0},
+      "targets": [
+        {"expr": "count(probe_success{job=\"blackbox\", instance!=\"http://172.17.0.1:9096\"} == 1)", "format": "time_series", "refId": "A"}
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "thresholds": {"mode": "absolute", "steps": [{"color": "red", "value": 0}, {"color": "green", "value": 1}]}
+        }
+      },
+      "options": {"colorMode": "value", "reduceOptions": {"calcs": ["lastNotNull"]}}
+    },
+    {
+      "id": 2,
+      "title": "Services DOWN",
+      "type": "stat",
+      "gridPos": {"h": 4, "w": 6, "x": 6, "y": 0},
+      "targets": [
+        {"expr": "count(probe_success{job=\"blackbox\", instance!=\"http://172.17.0.1:9096\"} == 0)", "format": "time_series", "refId": "A"}
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "thresholds": {"mode": "absolute", "steps": [{"color": "green", "value": 0}, {"color": "red", "value": 1}]}
+        }
+      },
+      "options": {"colorMode": "value", "reduceOptions": {"calcs": ["lastNotNull"]}}
+    },
+    {
+      "id": 3,
+      "title": "Disponibilite globale %",
+      "type": "gauge",
+      "gridPos": {"h": 4, "w": 6, "x": 12, "y": 0},
+      "targets": [
+        {"expr": "avg(probe_success{job=\"blackbox\", instance!=\"http://172.17.0.1:9096\"}) * 100", "format": "time_series", "refId": "A"}
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "max": 100, "min": 0, "unit": "percent",
+          "thresholds": {"mode": "absolute", "steps": [{"color": "red", "value": 0}, {"color": "yellow", "value": 90}, {"color": "green", "value": 99}]}
+        }
+      },
+      "options": {"reduceOptions": {"calcs": ["lastNotNull"]}, "shape": "gauge", "sparkline": true}
+    },
+    {
+      "id": 4,
+      "title": "Status par Service",
+      "type": "table",
+      "gridPos": {"h": 8, "w": 24, "x": 0, "y": 4},
+      "targets": [
+        {"expr": "probe_success{job=\"blackbox\", instance!=\"http://172.17.0.1:9096\"}", "format": "table", "instant": true, "refId": "A"}
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            {"type": "value", "options": {"0": {"color": "red", "text": "DOWN"}, "1": {"color": "green", "text": "UP"}}}
+          ]
+        }
+      }
+    },
+    {
+      "id": 5,
+      "title": "Temps de reponse HTTP (ms)",
+      "type": "timeseries",
+      "gridPos": {"h": 8, "w": 24, "x": 0, "y": 12},
+      "targets": [
+        {"expr": "probe_duration_seconds{job=\"blackbox\", instance!=\"http://172.17.0.1:9096\"}", "format": "time_series", "refId": "A"}
+      ],
+      "fieldConfig": {"defaults": {"unit": "ms"}},
+      "options": {"legend": {"displayMode": "list", "placement": "bottom"}}
+    },
+    {
+      "id": 6,
+      "title": "Historique disponibilite 24h",
+      "type": "piechart",
+      "gridPos": {"h": 8, "w": 24, "x": 0, "y": 20},
+      "targets": [
+        {"expr": "avg_over_time(probe_success{job=\"blackbox\", instance!=\"http://172.17.0.1:9096\"}[5m]) * 100", "format": "time_series", "refId": "A"}
+      ],
+      "fieldConfig": {"defaults": {"max": 100, "min": 0, "unit": "percent"}},
+      "options": {
+        "pieType": "pie",
+        "displayLabels": ["percent"],
+        "reduceOptions": {"calcs": ["lastNotNull"]}
+      }
+    }
+  ],
+  "timeSettings": {
+    "autoRefresh": "30s",
+    "from": "now-5m",
+    "to": "now"
+  }
+}

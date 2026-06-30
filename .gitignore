@@ -28,3 +28,36 @@
 # Fichiers temporaires
 tmp/
 temp/
+# Fichiers sensibles
+.vault_pass
+*.key
+*.crt
+*.pem
+*.enc
+*.env
+
+# Sauvegardes et archives
+*.tar
+*.gz
+*.zip
+*.sql
+*.sql.gz
+backups/
+mariadb-backups/
+captures/
+
+# Logs et fichiers temporaires
+*.log
+*.tmp
+*.out
+nohup.out
+
+# IDE
+.vscode/
+.idea/
+
+# Fichiers de configuration locaux
+.ssh/
+.kube/
+.ollama/
+.docker/
