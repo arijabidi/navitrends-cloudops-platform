@@ -1,26 +1,30 @@
-# Données sensibles
-.vault_pass
-*vault_pass*
-secrets_plain*
-*_plain.yml
-/tmp/secrets*
+# Fichiers sensibles
+*.key
+*.crt
+*.pem
+*.enc
+*.env
 
-# Données runtime
-prometheus_data/
-grafana_data/
-uptime_kuma_data/
-alertmanager_data/
-
-# Logs
+# Fichiers de logs
 *.log
-backup-monitor.log
+*.tmp
 
-# Backup data
-backups/
+# Archives volumineuses
+*.tar
+*.gz
+*.zip
+
+# Fichiers de sortie
+*_output.txt
+
+# IDE
+.vscode/
+.idea/
+
+# Sauvegardes locales
+*.sql
 *.sql.gz
-*.tar.gz
 
-# Python
-__pycache__/
-*.pyc
-.env
+# Fichiers temporaires
+tmp/
+temp/

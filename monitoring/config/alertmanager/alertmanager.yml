@@ -1,10 +1,10 @@
 global:
-  smtp_smarthost: 'smtp.gmail.com:465'
-  smtp_from: 'Jenkins Navitrends <arijabidi376@gmail.com>'
-  smtp_auth_username: 'arijabidi376@gmail.com'
-  smtp_auth_password: 'ALERTMANAGER_SMTP_PASSWORD'
-  smtp_require_tls: false
   resolve_timeout: 5m
+  smtp_smarthost: smtp.gmail.com:587
+  smtp_from: 'Navitrends CloudOps <arijabidi376@gmail.com>'
+  smtp_auth_username: 'arijabidi376@gmail.com'
+smtp_auth_password: 'jwjd wylf tmav enig'
+  smtp_require_tls: true
 
 route:
   group_by: ['alertname', 'severity']
@@ -31,7 +31,7 @@ receivers:
       - to: 'arijabidi376@gmail.com'
         send_resolved: true
         headers:
-          Subject: '[CRITIQUE] Navitrends - {{ .GroupLabels.alertname }}'
+          Subject: '[CRITIQUE] Navitrends CloudOps - {{ .GroupLabels.alertname }}'
         html: |
           <h2 style="color:red">ALERTE CRITIQUE — Navitrends CloudOps</h2>
           {{ range .Alerts }}
@@ -50,7 +50,7 @@ receivers:
       - to: 'arijabidi376@gmail.com'
         send_resolved: true
         headers:
-          Subject: '[WARNING] Navitrends - {{ .GroupLabels.alertname }}'
+          Subject: '[WARNING] Navitrends CloudOps - {{ .GroupLabels.alertname }}'
         html: |
           <h2 style="color:orange">ALERTE WARNING — Navitrends CloudOps</h2>
           {{ range .Alerts }}
@@ -60,10 +60,3 @@ receivers:
             <tr><td><b>Description</b></td><td>{{ .Annotations.description }}</td></tr>
           </table><br>
           {{ end }}
-
-inhibit_rules:
-  - source_match:
-      severity: 'critical'
-    target_match:
-      severity: 'warning'
-    equal: ['alertname', 'instance']
