@@ -1,0 +1,24 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: smoft-env
+  namespace: default
+data:
+  HOST_URL: "13.49.130.254"
+  DATABASE_HOST: "db.default.svc.cluster.local"
+  DATABASE_NAME: "smoft_try"
+  DATABASE_USER: "root"
+  VERSION: "2.2.28"
+  SMS_API_URL: "https://www.winsmspro.com/sms/sms/api"
+  SMS_API_URL_BULK: "https://winsmspro.com/sms/api/bulk-csv"
+  FLOUCI_API_GENERATE_URL: "https://developers.flouci.com/api/generate_payment"
+  FLOUCI_API_VERIFY_URL: "https://developers.flouci.com/api/verify_payment/"
+  FLOUCI_API_PUBLIC: "bb853265-c73b-43e1-89ce-4a1fa2178956"
+  DEVELOPER_TRACKING_ID: "9dccceb6-f530-46dc-a992-dedcfad4cfee"
+  WMS_EMAIL: "demoerp@ew.tn"
+  INFO_EMAIL: "info@smoft.tn"
+  PRE_PATH: "/var/www/html/img/uploads"
+  HOST: "https://try.smoft.io"
+  HOST_HTTPS: "https://try.smoft.io"
+  WS_HOST: "wss://try.smoft.io/wss"
+ 

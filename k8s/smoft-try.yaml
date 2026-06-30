@@ -1,0 +1,217 @@
+# =======================
+# Deployment : Redis
+# ✅ Mot de passe ajouté
+# ✅ Persistance activée
+# ✅ Health checks ajoutés
+# ⚠️ Secret requis avant apply :
+# kubectl create secret generic redis-secret \
+#   --from-literal=password=fBCoYntMUWz9oZaWg9Utzvt6ZmLV
+# =======================
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: redis
+  namespace: default
+  labels:
+    app: redis
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: redis
+  template:
+    metadata:
+      labels:
+        app: redis
+    spec:
+      containers:
+        - name: redis
+          image: redis:7.2
+          command: ["redis-server"]
+          args:
+            - "--requirepass"
+            - "$(REDIS_PASSWORD)"
+            - "--protected-mode"
+            - "yes"
+            - "--bind"
+            - "0.0.0.0"
+            - "--appendonly"
+            - "yes"
+            - "--save"
+            - "60 1"
+            - "--loglevel"
+            - "warning"
+          env:
+            - name: REDIS_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: redis-secret
+                  key: password
+          ports:
+            - containerPort: 6379
+          resources:
+            requests:
+              memory: "128Mi"
+              cpu: "100m"
+            limits:
+              memory: "256Mi"
+              cpu: "200m"
+          livenessProbe:
+            exec:
+              command: ["sh", "-c", "redis-cli -a $REDIS_PASSWORD ping"]
+            initialDelaySeconds: 15
+            periodSeconds: 10
+            failureThreshold: 3
+          readinessProbe:
+            exec:
+              command: ["sh", "-c", "redis-cli -a $REDIS_PASSWORD ping"]
+            initialDelaySeconds: 5
+            periodSeconds: 5
+            failureThreshold: 3
+          volumeMounts:
+            - name: redis-data
+              mountPath: /data
+      volumes:
+        - name: redis-data
+          persistentVolumeClaim:
+            claimName: try-redis-pvc
+
+---
+
+# =======================
+# Service : Redis
+# ClusterIP = interne uniquement
+# =======================
+apiVersion: v1
+kind: Service
+metadata:
+  name: redis-service
+  namespace: default
+spec:
+  selector:
+    app: redis
+  ports:
+    - protocol: TCP
+      port: 6379
+      targetPort: 6379
+  type: ClusterIP
+
+---
+
+# =======================
+# Deployment : smoft-web (TRY)
+# ✅ redis.ini supprimé au démarrage
+# ✅ health.php comme probe
+# ✅ headers + rewrite activés
+# ✅ Resource limits ajoutés
+# ✅ PVC au lieu de hostPath
+# ✅ image → smoft-image-backup-try:latest (seule différence avec prod)
+# =======================
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: smoft-web
+  namespace: default
+  labels:
+    app: smoft-web
+spec:
+  replicas: 4
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 1
+      maxSurge: 1
+  selector:
+    matchLabels:
+      app: smoft-web
+  template:
+    metadata:
+      labels:
+        app: smoft-web
+    spec:
+      containers:
+        - name: smoft-web
+          image: 197.3.32.69:8081/smoft_backup/smoft-image-backup-try:latest
+          imagePullPolicy: Always
+          command: ["/bin/bash", "-c"]
+          args:
+            - "rm -f /usr/local/etc/php/conf.d/redis.ini && a2enmod proxy proxy_http proxy_wstunnel headers rewrite && apache2-foreground"
+          ports:
+            - containerPort: 80
+          envFrom:
+            - configMapRef:
+                name: smoft-env
+            - secretRef:
+                name: smoft-secrets 
+          resources:
+            requests:
+              memory: "512Mi"
+              cpu: "250m"
+            limits:
+              memory: "1Gi"
+              cpu: "500m"
+          livenessProbe:
+            httpGet:
+              path: /health.php
+              port: 80
+            initialDelaySeconds: 30
+            periodSeconds: 10
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /health.php
+              port: 80
+            initialDelaySeconds: 5
+            periodSeconds: 5
+            failureThreshold: 3
+          lifecycle:
+            preStop:
+              exec:
+                command: ["/bin/sh", "-c", "sleep 60"]
+          volumeMounts:
+            - name: img-uploads
+              mountPath: /var/www/html/img
+            - name: xmailer-uploads
+              mountPath: /var/www/html/xmailer
+            - name: apache-config
+              mountPath: /etc/apache2/sites-available/000-default.conf
+              subPath: 000-default.conf
+            - name: php-config
+              mountPath: /usr/local/etc/php/conf.d/custom.ini
+              subPath: php.ini
+      volumes:
+        - name: img-uploads
+          persistentVolumeClaim:
+            claimName: try-img-pvc
+        - name: xmailer-uploads
+          persistentVolumeClaim:
+            claimName: try-xmailer-pvc
+        - name: apache-config
+          configMap:
+            name: apache-config
+        - name: php-config
+          configMap:
+            name: php-config
+      imagePullSecrets:
+        - name: backup-nexus-secret
+
+      terminationGracePeriodSeconds: 70
+
+---
+
+# =======================
+# Service : smoft-web
+# =======================
+apiVersion: v1
+kind: Service
+metadata:
+  name: smoft-web
+  namespace: default
+spec:
+  selector:
+    app: smoft-web
+  ports:
+    - port: 80
+      targetPort: 80
+      nodePort: 30080
+  type: NodePort

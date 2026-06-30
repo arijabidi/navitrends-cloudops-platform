@@ -1,0 +1,119 @@
+# =======================
+# NetworkPolicy : smoft-web
+# Contrôle le trafic SORTANT
+# =======================
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: smoft-web-policy
+  namespace: default
+spec:
+  podSelector:
+    matchLabels:
+      app: smoft-web
+  policyTypes:
+    - Egress
+  egress:
+    # ✅ Redis — sessions
+    - to:
+        - podSelector:
+            matchLabels:
+              app: redis
+      ports:
+        - port: 6379
+    # ✅ Workerman — WebSocket
+    - to:
+        - podSelector:
+            matchLabels:
+              app: workerman
+      ports:
+        - port: 2346
+    # ✅ MariaDB — base de données
+    - to:
+        - podSelector:
+            matchLabels:
+              app: mariadb
+      ports:
+        - port: 3306
+    # ✅ DNS Kubernetes
+    - ports:
+        - port: 53
+          protocol: UDP
+        - port: 53
+          protocol: TCP
+    # ✅ Serveur mail SMOFT — mail.smoft.tn (162.19.254.74)
+    - to:
+        - ipBlock:
+            cidr: 162.19.254.74/32
+      ports:
+        - port: 25
+        - port: 465
+        - port: 587
+        - port: 993
+        - port: 995
+    # ✅ Internet — HTTPS/HTTP
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+            except:
+              - 10.0.0.0/8
+              - 192.168.0.0/16
+              - 172.16.0.0/12
+              - 162.19.254.74/32
+      ports:
+        - port: 443
+        - port: 80
+
+---
+# =======================
+# NetworkPolicy : Redis
+# Seul smoft-web peut accéder
+# =======================
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: redis-network-policy
+  namespace: default
+spec:
+  podSelector:
+    matchLabels:
+      app: redis
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app: smoft-web
+      ports:
+        - port: 6379
+
+---
+# =======================
+# NetworkPolicy : MariaDB
+# smoft-web, phpmyadmin et workerman peuvent accéder
+# =======================
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: mariadb-network-policy
+  namespace: default
+spec:
+  podSelector:
+    matchLabels:
+      app: mariadb
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app: smoft-web
+        - podSelector:
+            matchLabels:
+              app: phpmyadmin
+        - podSelector:
+            matchLabels:
+              app: workerman
+      ports:
+        - port: 3306

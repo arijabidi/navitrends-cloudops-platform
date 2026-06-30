@@ -1,0 +1,50 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: phpmyadmin
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: phpmyadmin
+  template:
+    metadata:
+      labels:
+        app: phpmyadmin
+    spec:
+      containers:
+        - name: phpmyadmin
+          image: 197.3.32.69:8081/smoft_backup/custom-phpmyadmin:latest
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 80
+          env:
+            - name: PMA_HOST
+              value: db                   
+            - name: PMA_PORT
+              value: "3306"
+            - name: PMA_USER
+              value: admin_pma           
+            - name: PMA_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: phpmyadmin-secret
+                  key: admin-pma-password
+      imagePullSecrets:
+        - name: backup-nexus-secret
+
+---
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: phpmyadmin
+spec:
+  selector:
+    app: phpmyadmin
+  type: NodePort
+  ports:
+    - protocol: TCP
+      port: 8088        
+      targetPort: 80    
+      nodePort: 30088   
