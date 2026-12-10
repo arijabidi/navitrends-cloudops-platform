@@ -1,2 +1,11 @@
 *.html linguist-detectable=false
+*.js linguist-detectable=false
+*.css linguist-detectable=false
+*.php linguist-detectable=false
+*.sh linguist-detectable=false
+Dockerfile linguist-detectable=false
 docs/** linguist-documentation
+ui/** linguist-vendored
+dashboards/** linguist-generated
+k8s/** linguist-documentation
+k8s-try/** linguist-documentation
