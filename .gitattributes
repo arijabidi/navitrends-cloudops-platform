@@ -1,6 +1,9 @@
-# Exclure uniquement les fichiers de documentation
+# Documentation
 docs/** linguist-documentation
 
-# Exclure les dépendances et fichiers générés
-cloudops-dashboard/venv/** linguist-vendored
+# Dépendances externes
+**/node_modules/** linguist-vendored
+**/venv/** linguist-vendored
+
+# Fichiers générés
 dashboards/** linguist-generated

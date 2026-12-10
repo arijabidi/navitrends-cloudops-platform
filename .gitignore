@@ -63,3 +63,11 @@ nohup.out
 .docker/
 venv/
 venv/
+
+# Dépendances
+node_modules/
+**/node_modules/
+venv/
+**/venv/
+__pycache__/
+*.py[cod]
