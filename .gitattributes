@@ -10,3 +10,6 @@ dashboards/** linguist-generated
 # Détection des formats de configuration
 *.yml linguist-detectable=true
 *.yaml linguist-detectable=true
+
+*.sh linguist-language=Shell
+ui/backend-source/**/*.js linguist-detectable=true linguist-vendored=false
