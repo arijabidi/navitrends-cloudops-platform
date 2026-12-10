@@ -61,3 +61,4 @@ nohup.out
 .kube/
 .ollama/
 .docker/
+venv/
