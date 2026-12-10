@@ -1,4 +1,12 @@
-ollama-exporter/venv/** linguist-vendored
+# Documentation
 docs/** linguist-documentation
+
+# Dépendances externes
+**/node_modules/** linguist-vendored
+**/venv/** linguist-vendored
+
+# Fichiers générés
+dashboards/** linguist-generated
+# Détection des formats de configuration
 *.yml linguist-detectable=true
 *.yaml linguist-detectable=true
